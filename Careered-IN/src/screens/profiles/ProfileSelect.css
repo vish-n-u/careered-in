@@ -1,0 +1,274 @@
+/* ─────────────────────────────────────────────
+   PROFILE SELECT — warm full-screen
+───────────────────────────────────────────── */
+
+.profiles-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  background: #110e0a;
+  overflow: hidden;
+}
+
+/* Warm radial glow layers */
+.profiles-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 55% at 15% 8%,  rgba(224, 116, 40, 0.14) 0%, transparent 60%),
+    radial-gradient(ellipse 55% 45% at 85% 88%, rgba(194, 86, 20, 0.10) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 35% at 55% 45%, rgba(240, 149, 74, 0.06) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+.profiles-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 100% 100% at 50% 50%, transparent 35%, rgba(0,0,0,0.72) 100%);
+  pointer-events: none;
+}
+
+/* ── Header ── */
+
+.profiles-header {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 28px 48px;
+
+  @media (max-width: 640px) { padding: 20px 24px; }
+}
+
+.profiles-brand {
+  font-size: 22px;
+  font-weight: 800;
+  color: #f5ede4;
+  letter-spacing: -0.5px;
+}
+
+.profiles-brand span { color: #f0954a; }
+
+.profiles-logout {
+  background: transparent;
+  border: 1px solid rgba(245, 237, 228, 0.18);
+  color: rgba(245, 237, 228, 0.5);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 7px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.profiles-logout:hover {
+  border-color: rgba(245, 237, 228, 0.5);
+  color: #f5ede4;
+  opacity: 1;
+}
+
+/* ── Main ── */
+
+.profiles-main {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  justify-content: center;
+  padding: 0 24px 40px;
+}
+
+.profiles-heading {
+  font-size: 32px;
+  font-weight: 400;
+  color: rgba(245, 237, 228, 0.82);
+  letter-spacing: -0.3px;
+  margin: 0 0 44px;
+  text-align: center;
+
+  @media (max-width: 640px) { font-size: 24px; margin-bottom: 28px; }
+}
+
+/* ── Grid ── */
+
+.profiles-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px;
+  align-items: flex-start;
+  justify-content: center;
+  max-width: 900px;
+}
+
+/* ── Profile item ── */
+
+.profile-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  width: 140px;
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  @media (max-width: 640px) { width: 100px; gap: 10px; }
+}
+
+.profile-item.hovered { transform: scale(1.09); }
+
+/* ── Avatar ── */
+
+.profile-avatar {
+  width: 120px;
+  height: 120px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  border: 2px solid transparent;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  flex-shrink: 0;
+
+  @media (max-width: 640px) { width: 86px; height: 86px; border-radius: 10px; }
+}
+
+.profile-item.hovered .profile-avatar {
+  border-color: rgba(245, 237, 228, 0.75);
+  box-shadow:
+    0 0 0 2px rgba(240, 149, 74, 0.2),
+    0 16px 40px rgba(0, 0, 0, 0.55);
+}
+
+.profile-initials {
+  font-size: 42px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.93);
+  letter-spacing: -1px;
+  position: relative;
+  z-index: 1;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+
+  @media (max-width: 640px) { font-size: 30px; }
+}
+
+.profile-avatar-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(160deg, rgba(255,255,255,0.14) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+/* Add child avatar */
+.profile-avatar-add {
+  background: transparent !important;
+  border: 2px dashed rgba(245, 237, 228, 0.2) !important;
+  color: rgba(245, 237, 228, 0.38);
+  transition: border-color 0.2s, color 0.2s, box-shadow 0.2s;
+}
+
+.profile-item.hovered .profile-avatar-add {
+  border-color: rgba(240, 149, 74, 0.7) !important;
+  color: #f0954a;
+  box-shadow: 0 0 0 2px rgba(240, 149, 74, 0.15), 0 16px 40px rgba(0,0,0,0.4);
+}
+
+/* ── Labels ── */
+
+.profile-name {
+  font-size: 15px;
+  font-weight: 500;
+  color: rgba(245, 237, 228, 0.65);
+  text-align: center;
+  transition: color 0.2s;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 134px;
+
+  @media (max-width: 640px) { font-size: 13px; max-width: 94px; }
+}
+
+.profile-item.hovered .profile-name { color: #f5ede4; }
+
+.profile-grade {
+  font-size: 12px;
+  color: rgba(245, 237, 228, 0.3);
+  text-align: center;
+  margin-top: -8px;
+}
+
+/* ── Empty hint ── */
+
+.profiles-empty {
+  font-size: 14px;
+  color: rgba(245, 237, 228, 0.3);
+  text-align: center;
+  margin-top: 12px;
+}
+
+/* ── Manage link ── */
+
+.profiles-manage {
+  margin-top: 36px;
+  background: transparent;
+  border: 1px solid rgba(245, 237, 228, 0.14);
+  color: rgba(245, 237, 228, 0.45);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 9px 24px;
+  border-radius: 6px;
+  cursor: pointer;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.profiles-manage:hover {
+  border-color: rgba(240, 149, 74, 0.4);
+  color: #f0954a;
+  opacity: 1;
+}
+
+/* ── Spinner ── */
+
+.profiles-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 200px;
+}
+
+.profiles-spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid rgba(245, 237, 228, 0.1);
+  border-top-color: #f0954a;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Footer ── */
+
+.profiles-footer {
+  position: relative;
+  z-index: 1;
+  padding: 20px;
+  font-size: 12px;
+  color: rgba(245, 237, 228, 0.18);
+  text-align: center;
+}

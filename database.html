@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Careered.in — Database Schema</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#fdf8f1;
+  --surface:#fff;
+  --border:#ede8df;
+  --text:#7a6a5a;
+  --text-h:#1c1006;
+  --accent:#e07428;
+  --accent-bg:#fff7ee;
+  --accent-border:rgba(224,116,40,0.25);
+  --p1:#e07428;
+  --p2:#7c3aed;
+  --p1-bg:#fff7ee;
+  --p2-bg:#f5f3ff;
+  --p1-border:rgba(224,116,40,0.3);
+  --p2-border:rgba(124,58,237,0.3);
+  --pk:#dc2626;
+  --fk:#2563eb;
+  --col-type:#059669;
+}
+
+body{font-family:system-ui,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);line-height:1.5;font-size:14px}
+
+/* ── Page header ── */
+.page-header{padding:32px 40px 0;display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;max-width:1400px;margin:0 auto}
+.page-header h1{font-size:24px;font-weight:800;color:var(--text-h);letter-spacing:-0.5px}
+.page-header h1 span{color:var(--accent)}
+.page-subtitle{font-size:13px;color:var(--text);margin-top:4px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600}
+.leg-dot{width:10px;height:10px;border-radius:3px}
+.leg-pk{background:var(--pk)}
+.leg-fk{background:var(--fk)}
+.leg-p1{background:var(--p1)}
+.leg-p2{background:var(--p2)}
+
+/* ── Phase tabs ── */
+.tabs{max-width:1400px;margin:24px auto 0;padding:0 40px;display:flex;gap:8px}
+.tab{padding:8px 18px;border-radius:8px;border:1.5px solid var(--border);background:var(--surface);font-size:13px;font-weight:600;color:var(--text);cursor:pointer;transition:all .18s}
+.tab.active-p1{border-color:var(--p1-border);background:var(--p1-bg);color:var(--p1)}
+.tab.active-p2{border-color:var(--p2-border);background:var(--p2-bg);color:var(--p2)}
+.tab:not(.active-p1):not(.active-p2):hover{border-color:#d0c8be;color:var(--text-h)}
+
+/* ── Grid ── */
+.grid{max-width:1400px;margin:24px auto 60px;padding:0 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:20px}
+
+/* ── Table card ── */
+.table-card{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;overflow:hidden;transition:box-shadow .2s}
+.table-card:hover{box-shadow:0 8px 24px rgba(100,60,20,0.09)}
+.table-card.phase-2{border-color:var(--p2-border);opacity:.88}
+.table-card.phase-2:hover{opacity:1}
+
+.card-header{padding:14px 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
+.table-name{font-size:15px;font-weight:800;color:var(--text-h);display:flex;align-items:center;gap:8px;font-family:ui-monospace,Consolas,monospace}
+.phase-badge{font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;padding:3px 8px;border-radius:999px}
+.badge-p1{background:var(--p1-bg);color:var(--p1);border:1px solid var(--p1-border)}
+.badge-p2{background:var(--p2-bg);color:var(--p2);border:1px solid var(--p2-border)}
+
+.card-purpose{padding:10px 18px;font-size:12.5px;color:var(--text);border-bottom:1px solid var(--border);line-height:1.5;background:#fdfaf6}
+
+/* Columns table */
+.col-table{width:100%;border-collapse:collapse}
+.col-table th{font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#b0a090;padding:8px 18px;text-align:left;border-bottom:1px solid var(--border);background:#fdfaf6}
+.col-table td{padding:7px 18px;font-size:12.5px;border-bottom:1px solid #f5f0e8;vertical-align:top}
+.col-table tr:last-child td{border-bottom:none}
+.col-table tr:hover td{background:#fdfaf6}
+
+.col-name{font-family:ui-monospace,Consolas,monospace;font-weight:600;color:var(--text-h);white-space:nowrap}
+.col-name .badge-pk{color:var(--pk);font-size:9px;font-weight:700;vertical-align:super;margin-left:3px}
+.col-name .badge-fk{color:var(--fk);font-size:9px;font-weight:700;vertical-align:super;margin-left:3px}
+.col-type{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:var(--col-type);white-space:nowrap}
+.col-note{color:var(--text);font-size:12px;line-height:1.4}
+.col-nullable{font-size:10px;color:#c4b0a0;white-space:nowrap}
+
+/* Relations section */
+.card-relations{padding:10px 18px;border-top:1px solid var(--border);background:#fdfaf6}
+.card-relations-title{font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#b0a090;margin-bottom:6px}
+.rel-list{display:flex;flex-direction:column;gap:4px}
+.rel-item{font-size:12px;color:var(--text);display:flex;align-items:center;gap:6px}
+.rel-arrow{color:var(--fk);font-weight:700}
+.rel-table{font-family:ui-monospace,Consolas,monospace;font-weight:600;color:var(--text-h)}
+.rel-type{font-size:10px;color:#b0a090;margin-left:auto;white-space:nowrap}
+
+/* ── Relationship map ── */
+.rel-map{max-width:1400px;margin:0 auto 60px;padding:0 40px}
+.rel-map h2{font-size:16px;font-weight:700;color:var(--text-h);margin-bottom:16px}
+.rel-map-card{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:24px 28px}
+.rel-map pre{font-family:ui-monospace,Consolas,monospace;font-size:13px;color:var(--text-h);line-height:1.8;white-space:pre;overflow-x:auto}
+.rel-map pre .hl-table{color:var(--accent);font-weight:700}
+.rel-map pre .hl-fk{color:var(--fk)}
+
+/* ── Hidden phase ── */
+.hide-p2 .phase-2{display:none}
+.hide-p1 .phase-1{display:none}
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <div>
+    <h1>Careered<span>.</span>in &mdash; Database Schema</h1>
+    <p class="page-subtitle">PostgreSQL via Supabase &nbsp;·&nbsp; All PKs are UUID &nbsp;·&nbsp; All timestamps are UTC</p>
+  </div>
+  <div class="legend">
+    <div class="legend-item"><div class="leg-dot leg-pk"></div> Primary key</div>
+    <div class="legend-item"><div class="leg-dot leg-fk"></div> Foreign key</div>
+    <div class="legend-item"><div class="leg-dot leg-p1"></div> Phase 1</div>
+    <div class="legend-item"><div class="leg-dot leg-p2"></div> Phase 2</div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active-p1" onclick="filter('all', this)">All tables</button>
+  <button class="tab" onclick="filter('p1', this)">Phase 1 only</button>
+  <button class="tab" onclick="filter('p2', this)">Phase 2 only</button>
+</div>
+
+<div class="grid" id="grid">
+</div>
+
+<div class="rel-map">
+  <h2>Relationship map</h2>
+  <div class="rel-map-card">
+    <pre id="relmap"></pre>
+  </div>
+</div>
+
+<script>
+const TABLES = [
+  {
+    name: 'users',
+    phase: 1,
+    purpose: 'Parent accounts. One parent owns many child profiles. The root of the entire data model.',
+    columns: [
+      { name: 'id',                type: 'uuid',        pk: true,  nullable: false, note: 'Auto-generated UUID' },
+      { name: 'email',             type: 'text',        pk: false, nullable: false, note: 'Unique login identifier' },
+      { name: 'password_hash',     type: 'text',        pk: false, nullable: false, note: 'bcrypt hash — never returned to client' },
+      { name: 'name',              type: 'text',        pk: false, nullable: false, note: 'Display name' },
+      { name: 'avatar_url',        type: 'text',        pk: false, nullable: true,  note: 'Profile photo in Supabase Storage' },
+      { name: 'subscription_tier', type: 'text',        pk: false, nullable: false, note: "default 'free' | 'pro'" },
+      { name: 'email_verified',    type: 'boolean',     pk: false, nullable: false, note: 'Set true after email confirmation' },
+      { name: 'created_at',        type: 'timestamptz', pk: false, nullable: false, note: 'default now()' },
+    ],
+    relations: [
+      { to: 'children',             type: 'one-to-many',  via: 'children.parent_id' },
+      { to: 'posts',                type: 'one-to-many',  via: 'posts.author_id' },
+      { to: 'connections',          type: 'many-to-many', via: 'self-join' },
+      { to: 'expert_sessions',      type: 'one-to-many',  via: 'expert_sessions.expert_id' },
+      { to: 'session_registrations',type: 'one-to-many',  via: 'session_registrations.parent_id' },
+    ],
+  },
+  {
+    name: 'children',
+    phase: 1,
+    purpose: 'Child profiles owned by a parent. The central node — almost all Phase 1 tables hang off this via child_id.',
+    columns: [
+      { name: 'id',          type: 'uuid',        pk: true,  nullable: false, note: '' },
+      { name: 'parent_id',   type: 'uuid',        fk: 'users.id', nullable: false, note: 'CASCADE delete' },
+      { name: 'name',        type: 'text',        pk: false, nullable: false, note: "Child's full name" },
+      { name: 'dob',         type: 'date',        pk: false, nullable: false, note: 'Used to compute age dynamically' },
+      { name: 'grade',       type: 'text',        pk: false, nullable: false, note: "e.g. 'Grade 9', 'Year 10'" },
+      { name: 'gender',      type: 'text',        pk: false, nullable: true,  note: "Boy | Girl | Prefer not to say" },
+      { name: 'school_name', type: 'text',        pk: false, nullable: true,  note: '' },
+      { name: 'school_type', type: 'text',        pk: false, nullable: true,  note: 'public | private | international | homeschool' },
+      { name: 'country',     type: 'text',        pk: false, nullable: true,  note: '' },
+      { name: 'created_at',  type: 'timestamptz', pk: false, nullable: false, note: 'default now()' },
+    ],
+    relations: [
+      { to: 'academic_records', type: 'one-to-many', via: 'academic_records.child_id' },
+      { to: 'activities',       type: 'one-to-many', via: 'activities.child_id' },
+      { to: 'achievements',     type: 'one-to-many', via: 'achievements.child_id' },
+      { to: 'ai_assessments',   type: 'one-to-many', via: 'ai_assessments.child_id' },
+    ],
+  },
+  {
+    name: 'academic_records',
+    phase: 1,
+    purpose: 'One row per subject per term per year. Multiple rows per subject build trend data that the AI uses to detect improvement or decline.',
+    columns: [
+      { name: 'id',           type: 'uuid',        pk: true,  nullable: false, note: '' },
+      { name: 'child_id',     type: 'uuid',        fk: 'children.id', nullable: false, note: 'CASCADE delete' },
+      { name: 'subject',      type: 'text',        pk: false, nullable: false, note: "e.g. 'Mathematics'" },
+      { name: 'score',        type: 'numeric',     pk: false, nullable: false, note: 'Raw score achieved' },
+      { name: 'max_score',    type: 'numeric',     pk: false, nullable: false, note: 'default 100' },
+      { name: 'grade_period', type: 'text',        pk: false, nullable: true,  note: "e.g. 'Mid-term', 'Final'" },
+      { name: 'term',         type: 'text',        pk: false, nullable: true,  note: "e.g. 'Term 1', 'Semester 2'" },
+      { name: 'year',         type: 'integer',     pk: false, nullable: false, note: 'Academic year e.g. 2024' },
+      { name: 'record_type',  type: 'text',        pk: false, nullable: false, note: "default 'exam' | 'assignment' | 'report_card'" },
+      { name: 'source',       type: 'text',        pk: false, nullable: false, note: "default 'manual' | 'ocr'" },
+      { name: 'raw_file_url', type: 'text',        pk: false, nullable: true,  note: 'Storage URL if uploaded via OCR' },
+      { name: 'created_at',   type: 'timestamptz', pk: false, nullable: false, note: 'default now()' },
+    ],
+    relations: [
+      { to: 'children', type: 'many-to-one', via: 'child_id' },
+    ],
+    index: 'INDEX on (child_id, year)',
+  },
+  {
+    name: 'activities',
+    phase: 1,
+    purpose: 'Extracurriculars, hobbies, and interests. Category "hobby" is used for free-text interests added during onboarding.',
+    columns: [
+      { name: 'id',                type: 'uuid',        pk: true,  nullable: false, note: '' },
+      { name: 'child_id',          type: 'uuid',        fk: 'children.id', nullable: false, note: 'CASCADE delete' },
+      { name: 'category',          type: 'text',        pk: false, nullable: false, note: 'sport | creative | coding | music | academic | volunteer | hobby | other' },
+      { name: 'name',              type: 'text',        pk: false, nullable: false, note: "e.g. 'Basketball'" },
+      { name: 'proficiency_level', type: 'text',        pk: false, nullable: true,  note: 'beginner | intermediate | advanced' },
+      { name: 'years_active',      type: 'integer',     pk: false, nullable: true,  note: 'How long they have done this' },
+      { name: 'is_current',        type: 'boolean',     pk: false, nullable: false, note: 'default true' },
+      { name: 'created_at',        type: 'timestamptz', pk: false, nullable: false, note: 'default now()' },
+    ],
+    relations: [
+      { to: 'children', type: 'many-to-one', via: 'child_id' },
+    ],
+  },
+  {
+    name: 'achievements',
+    phase: 1,
+    purpose: 'Notable accomplishments outside of grades — awards, competitions, certificates. Fed into AI alongside grades to surface hidden strengths.',
+    columns: [
+      { name: 'id',          type: 'uuid',        pk: true,  nullable: false, note: '' },
+      { name: 'child_id',    type: 'uuid',        fk: 'children.id', nullable: false, note: 'CASCADE delete' },
+      { name: 'title',       type: 'text',        pk: false, nullable: false, note: "e.g. 'District chess champion'" },
+      { name: 'year',        type: 'integer',     pk: false, nullable: true,  note: 'Year of achievement' },
+      { name: 'category',    type: 'text',        pk: false, nullable: false, note: "default 'other' | academic | sport | creative | leadership" },
+      { name: 'description', type: 'text',        pk: false, nullable: true,  note: 'Optional extra detail' },
+      { name: 'created_at',  type: 'timestamptz', pk: false, nullable: false, note: 'default now()' },
+    ],
+    relations: [
+      { to: 'children', type: 'many-to-one', via: 'child_id' },
+    ],
+  },
+  {
+    name: 'ai_assessments',
+    phase: 1,
+    purpose: 'One row per AI assessment run. Multiple rows per child allow progress tracking over time. Stores the full structured output from Claude.',
+    columns: [
+      { name: 'id',                   type: 'uuid',        pk: true,  nullable: false, note: '' },
+      { name: 'child_id',             type: 'uuid',        fk: 'children.id', nullable: false, note: 'CASCADE delete' },
+      { name: 'version',              type: 'integer',     pk: false, nullable: false, note: 'default 1 — assessment schema version' },
+      { name: 'generated_at',         type: 'timestamptz', pk: false, nullable: false, note: 'default now()' },
+      { name: 'skill_snapshot',       type: 'jsonb',       pk: false, nullable: true,  note: '8 dimensions rated 1–10' },
+      { name: 'strengths',            type: 'jsonb',       pk: false, nullable: true,  note: 'Array of { skill, evidence }' },
+      { name: 'weaknesses',           type: 'jsonb',       pk: false, nullable: true,  note: 'Array of { area, observation, action }' },
+      { name: 'recommendations',      type: 'jsonb',       pk: false, nullable: true,  note: 'Includes six_month_focus' },
+      { name: 'career_aptitude_tags', type: 'text[]',      pk: false, nullable: true,  note: "e.g. ['Technology', 'Creative Arts']" },
+      { name: 'model_used',           type: 'text',        pk: false, nullable: true,  note: "e.g. 'claude-sonnet-4-6'" },
+      { name: 'prompt_version',       type: 'text',        pk: false, nullable: true,  note: "e.g. '1.0' for A/B tracking" },
+    ],
+    relations: [
+      { to: 'children', type: 'many-to-one', via: 'child_id' },
+    ],
+    index: 'INDEX on (child_id, generated_at DESC)',
+  },
+  {
+    name: 'posts',
+    phase: 2,
+    purpose: 'Achievement and update posts from parents. LinkedIn-style but scoped to a child\'s learning journey.',
+    columns: [
+      { name: 'id',         type: 'uuid',        pk: true,  nullable: false, note: '' },
+      { name: 'author_id',  type: 'uuid',        fk: 'users.id',    nullable: false, note: 'CASCADE delete' },
+      { name: 'child_id',   type: 'uuid',        fk: 'children.id', nullable: true,  note: 'SET NULL on delete — post may not be child-specific' },
+      { name: 'content',    type: 'text',        pk: false, nullable: true,  note: 'Post body text' },
+      { name: 'media_urls', type: 'text[]',      pk: false, nullable: true,  note: 'Array of image / video URLs' },
+      { name: 'post_type',  type: 'text',        pk: false, nullable: false, note: "default 'general' | achievement | milestone" },
+      { name: 'visibility', type: 'text',        pk: false, nullable: false, note: "default 'public' | followers | private" },
+      { name: 'created_at', type: 'timestamptz', pk: false, nullable: false, note: 'default now()' },
+    ],
+    relations: [
+      { to: 'users',     type: 'many-to-one', via: 'author_id' },
+      { to: 'children',  type: 'many-to-one', via: 'child_id (optional)' },
+      { to: 'reactions', type: 'one-to-many', via: 'reactions.post_id' },
+      { to: 'comments',  type: 'one-to-many', via: 'comments.post_id' },
+    ],
+    index: 'INDEX on (author_id, created_at DESC)',
+  },
+  {
+    name: 'connections',
+    phase: 2,
+    purpose: 'Follow / connect graph between parent accounts. Self-referencing join on users.',
+    columns: [
+      { name: 'id',           type: 'uuid',        pk: true,  nullable: false, note: '' },
+      { name: 'requester_id', type: 'uuid',        fk: 'users.id', nullable: false, note: 'Who sent the request' },
+      { name: 'addressee_id', type: 'uuid',        fk: 'users.id', nullable: false, note: 'Who received it' },
+      { name: 'status',       type: 'text',        pk: false, nullable: false, note: "default 'pending' | accepted | blocked" },
+      { name: 'created_at',   type: 'timestamptz', pk: false, nullable: false, note: 'default now()' },
+    ],
+    relations: [
+      { to: 'users (requester)', type: 'many-to-one', via: 'requester_id' },
+      { to: 'users (addressee)', type: 'many-to-one', via: 'addressee_id' },
+    ],
+  },
+  {
+    name: 'expert_sessions',
+    phase: 2,
+    purpose: 'Career professional sessions. Recorded first, live later. Indexed by career domain and tags for discovery.',
+    columns: [
+      { name: 'id',            type: 'uuid',        pk: true,  nullable: false, note: '' },
+      { name: 'expert_id',     type: 'uuid',        fk: 'users.id', nullable: false, note: "The expert's user account" },
+      { name: 'title',         type: 'text',        pk: false, nullable: false, note: '' },
+      { name: 'description',   type: 'text',        pk: false, nullable: true,  note: '' },
+      { name: 'session_type',  type: 'text',        pk: false, nullable: false, note: "default 'recorded' | live" },
+      { name: 'scheduled_at',  type: 'timestamptz', pk: false, nullable: true,  note: 'For live sessions' },
+      { name: 'video_url',     type: 'text',        pk: false, nullable: true,  note: 'For recorded sessions' },
+      { name: 'duration_mins', type: 'integer',     pk: false, nullable: true,  note: '' },
+      { name: 'career_domain', type: 'text',        pk: false, nullable: true,  note: "e.g. 'Technology', 'Medicine'" },
+      { name: 'tags',          type: 'text[]',      pk: false, nullable: true,  note: 'Searchable tags' },
+      { name: 'created_at',    type: 'timestamptz', pk: false, nullable: false, note: 'default now()' },
+    ],
+    relations: [
+      { to: 'users',                 type: 'many-to-one', via: 'expert_id' },
+      { to: 'session_registrations', type: 'one-to-many', via: 'session_registrations.session_id' },
+    ],
+  },
+  {
+    name: 'session_registrations',
+    phase: 2,
+    purpose: 'Tracks which parents registered for or watched a session. Used for attendance analytics and notifications.',
+    columns: [
+      { name: 'id',            type: 'uuid',        pk: true,  nullable: false, note: '' },
+      { name: 'session_id',    type: 'uuid',        fk: 'expert_sessions.id', nullable: false, note: 'CASCADE delete' },
+      { name: 'parent_id',     type: 'uuid',        fk: 'users.id',           nullable: false, note: 'CASCADE delete' },
+      { name: 'child_id',      type: 'uuid',        fk: 'children.id',        nullable: true,  note: 'SET NULL on delete' },
+      { name: 'registered_at', type: 'timestamptz', pk: false, nullable: false, note: 'default now()' },
+      { name: 'attended',      type: 'boolean',     pk: false, nullable: false, note: 'default false' },
+    ],
+    relations: [
+      { to: 'expert_sessions', type: 'many-to-one', via: 'session_id' },
+      { to: 'users',           type: 'many-to-one', via: 'parent_id' },
+      { to: 'children',        type: 'many-to-one', via: 'child_id (optional)' },
+    ],
+  },
+  {
+    name: 'reactions',
+    phase: 2,
+    purpose: 'Emoji-style reactions on posts. Unique constraint prevents a user reacting twice to the same post.',
+    columns: [
+      { name: 'id',      type: 'uuid', pk: true,  nullable: false, note: '' },
+      { name: 'post_id', type: 'uuid', fk: 'posts.id',  nullable: false, note: 'CASCADE delete' },
+      { name: 'user_id', type: 'uuid', fk: 'users.id',  nullable: false, note: 'CASCADE delete' },
+      { name: 'type',    type: 'text', pk: false, nullable: true,  note: 'like | celebrate | insightful' },
+    ],
+    relations: [
+      { to: 'posts', type: 'many-to-one', via: 'post_id' },
+      { to: 'users', type: 'many-to-one', via: 'user_id' },
+    ],
+    index: 'UNIQUE (post_id, user_id)',
+  },
+  {
+    name: 'comments',
+    phase: 2,
+    purpose: 'Comments on posts. Flat structure for now — threaded replies can be added later.',
+    columns: [
+      { name: 'id',         type: 'uuid',        pk: true,  nullable: false, note: '' },
+      { name: 'post_id',    type: 'uuid',        fk: 'posts.id',  nullable: false, note: 'CASCADE delete' },
+      { name: 'author_id',  type: 'uuid',        fk: 'users.id',  nullable: false, note: 'CASCADE delete' },
+      { name: 'content',    type: 'text',        pk: false, nullable: false, note: '' },
+      { name: 'created_at', type: 'timestamptz', pk: false, nullable: false, note: 'default now()' },
+    ],
+    relations: [
+      { to: 'posts', type: 'many-to-one', via: 'post_id' },
+      { to: 'users', type: 'many-to-one', via: 'author_id' },
+    ],
+  },
+];
+
+const REL_MAP = `<span class="hl-table">users</span>
+ ├── <span class="hl-table">children</span>            <span class="hl-fk">← parent_id</span>
+ │    ├── <span class="hl-table">academic_records</span>   <span class="hl-fk">← child_id</span>
+ │    ├── <span class="hl-table">activities</span>         <span class="hl-fk">← child_id</span>
+ │    ├── <span class="hl-table">achievements</span>        <span class="hl-fk">← child_id</span>
+ │    ├── <span class="hl-table">ai_assessments</span>     <span class="hl-fk">← child_id</span>
+ │    └── <span class="hl-table">posts</span>.child_id     <span class="hl-fk">(optional tag)</span>
+ │
+ ├── <span class="hl-table">posts</span>                <span class="hl-fk">← author_id</span>
+ │    ├── <span class="hl-table">reactions</span>          <span class="hl-fk">← post_id</span>
+ │    └── <span class="hl-table">comments</span>           <span class="hl-fk">← post_id</span>
+ │
+ ├── <span class="hl-table">connections</span>          <span class="hl-fk">← requester_id / addressee_id  (self-join)</span>
+ │
+ ├── <span class="hl-table">expert_sessions</span>      <span class="hl-fk">← expert_id</span>
+ │    └── <span class="hl-table">session_registrations</span> <span class="hl-fk">← session_id</span>
+ │
+ └── <span class="hl-table">session_registrations</span> <span class="hl-fk">← parent_id</span>`;
+
+// ── Render ──
+
+const grid = document.getElementById('grid');
+document.getElementById('relmap').innerHTML = REL_MAP;
+
+TABLES.forEach(t => {
+  const card = document.createElement('div');
+  card.className = `table-card phase-${t.phase} ${t.phase === 1 ? 'phase-1' : 'phase-2'}`;
+
+  const rels = t.relations?.map(r => `
+    <div class="rel-item">
+      <span class="rel-arrow">→</span>
+      <span class="rel-table">${r.to}</span>
+      <span class="rel-type">${r.type} &nbsp;·&nbsp; ${r.via}</span>
+    </div>`).join('') || '';
+
+  card.innerHTML = `
+    <div class="card-header">
+      <span class="table-name">${t.name}</span>
+      <span class="phase-badge ${t.phase === 1 ? 'badge-p1' : 'badge-p2'}">Phase ${t.phase}</span>
+    </div>
+    <div class="card-purpose">${t.purpose}</div>
+    <table class="col-table">
+      <thead>
+        <tr>
+          <th>Column</th>
+          <th>Type</th>
+          <th>Nullable</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${t.columns.map(c => `
+          <tr>
+            <td class="col-name">
+              ${c.name}
+              ${c.pk  ? '<span class="badge-pk" title="Primary key">PK</span>' : ''}
+              ${c.fk  ? '<span class="badge-fk" title="Foreign key → ' + c.fk + '">FK</span>' : ''}
+            </td>
+            <td class="col-type">${c.type}</td>
+            <td class="col-nullable">${c.nullable ? 'nullable' : 'not null'}</td>
+            <td class="col-note">${c.note || '—'}</td>
+          </tr>`).join('')}
+      </tbody>
+    </table>
+    ${t.index ? `<div style="padding:8px 18px;font-size:11px;color:#b0a090;font-family:ui-monospace,monospace;border-top:1px solid var(--border);background:#fdfaf6">⚡ ${t.index}</div>` : ''}
+    ${rels ? `<div class="card-relations">
+      <div class="card-relations-title">Relationships</div>
+      <div class="rel-list">${rels}</div>
+    </div>` : ''}
+  `;
+  grid.appendChild(card);
+});
+
+// ── Filter tabs ──
+
+function filter(phase, btn) {
+  document.querySelectorAll('.tab').forEach(t => {
+    t.classList.remove('active-p1', 'active-p2');
+  });
+  grid.className = 'grid';
+  if (phase === 'p1') { grid.classList.add('hide-p2'); btn.classList.add('active-p1'); }
+  else if (phase === 'p2') { grid.classList.add('hide-p1'); btn.classList.add('active-p2'); }
+  else { btn.classList.add('active-p1'); }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cd \"C:\\\\Users\\\\vishn\\\\Desktop\\\\Careered-in\\\\Careered-IN\" && npx tsc --noEmit 2>&1)"
+    ]
+  }
+}

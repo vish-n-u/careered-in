@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Careered.in — Improvements Tracker</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #22263a;
+      --border: #2e3248;
+      --accent: #6c63ff;
+      --accent2: #a78bfa;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --text: #94a3b8;
+      --text-bright: #e2e8f0;
+      --text-dim: #64748b;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text-bright);
+      min-height: 100vh;
+      padding: 32px 24px 80px;
+    }
+
+    header {
+      max-width: 1100px;
+      margin: 0 auto 40px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .brand { font-size: 22px; font-weight: 700; color: var(--text-bright); }
+    .brand span { color: var(--accent2); }
+
+    .summary-pills { display: flex; gap: 10px; flex-wrap: wrap; }
+    .pill {
+      display: flex; align-items: center; gap: 6px;
+      padding: 6px 14px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; border: 1px solid;
+    }
+    .pill.total  { border-color: var(--border);  color: var(--text); background: var(--surface); }
+    .pill.open   { border-color: #ef444430; color: var(--red);   background: #ef444410; }
+    .pill.prog   { border-color: #f59e0b30; color: var(--amber); background: #f59e0b10; }
+    .pill.done   { border-color: #22c55e30; color: var(--green); background: #22c55e10; }
+
+    .progress-bar-wrap {
+      max-width: 1100px; margin: 0 auto 40px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 20px 24px;
+    }
+    .progress-bar-wrap h3 { font-size: 13px; color: var(--text-dim); margin-bottom: 12px; text-transform: uppercase; letter-spacing: .06em; }
+    .bar-track {
+      height: 10px; background: var(--surface2); border-radius: 999px; overflow: hidden;
+    }
+    .bar-fill { height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      transition: width .6s ease;
+    }
+    .bar-label { margin-top: 8px; font-size: 13px; color: var(--text-dim); }
+
+    .grid {
+      max-width: 1100px; margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 16px 20px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+    }
+    .card-title {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 15px; font-weight: 600; color: var(--text-bright);
+    }
+    .card-icon {
+      width: 32px; height: 32px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px;
+      background: var(--surface2);
+      flex-shrink: 0;
+    }
+    .card-counts {
+      display: flex; gap: 8px; align-items: center; flex-shrink: 0;
+    }
+    .count-badge {
+      font-size: 11px; font-weight: 700; padding: 3px 8px;
+      border-radius: 999px; border: 1px solid;
+    }
+    .count-badge.open  { border-color: #ef444430; color: var(--red);   background: #ef444410; }
+    .count-badge.done  { border-color: #22c55e30; color: var(--green); background: #22c55e10; }
+
+    .card-mini-bar {
+      height: 3px; background: var(--surface2);
+    }
+    .card-mini-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+    }
+
+    .items { padding: 12px 20px 16px; display: flex; flex-direction: column; gap: 8px; }
+
+    .item {
+      display: flex; align-items: flex-start; gap: 10px;
+      font-size: 13.5px; line-height: 1.5;
+      padding: 8px 10px; border-radius: 8px;
+      transition: background .15s;
+    }
+    .item:hover { background: var(--surface2); }
+
+    .item .dot {
+      width: 18px; height: 18px; border-radius: 50%;
+      flex-shrink: 0; margin-top: 1px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 700;
+    }
+    .dot.todo  { background: #ef444415; color: var(--red);   border: 1.5px solid #ef444450; }
+    .dot.prog  { background: #f59e0b15; color: var(--amber); border: 1.5px solid #f59e0b50; }
+    .dot.done  { background: #22c55e15; color: var(--green); border: 1.5px solid #22c55e50; }
+
+    .item-text { flex: 1; color: var(--text); }
+    .item-text.done-text { text-decoration: line-through; color: var(--text-dim); }
+
+    .priority {
+      font-size: 10px; font-weight: 700; padding: 2px 7px;
+      border-radius: 999px; flex-shrink: 0; margin-top: 2px;
+    }
+    .priority.critical { background: #ef444420; color: var(--red);   border: 1px solid #ef444440; }
+    .priority.high     { background: #f59e0b20; color: var(--amber); border: 1px solid #f59e0b40; }
+    .priority.med      { background: #6c63ff20; color: var(--accent2); border: 1px solid #6c63ff40; }
+
+    footer {
+      max-width: 1100px; margin: 48px auto 0;
+      text-align: center; font-size: 12px; color: var(--text-dim);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">Careered<span>.</span>in <span style="font-weight:400;color:var(--text-dim);font-size:14px;">— Improvements Tracker</span></div>
+  <div class="summary-pills">
+    <div class="pill total" id="pill-total">— total</div>
+    <div class="pill open"  id="pill-open">— to do</div>
+    <div class="pill prog"  id="pill-prog">— in progress</div>
+    <div class="pill done"  id="pill-done">— done</div>
+  </div>
+</header>
+
+<div class="progress-bar-wrap">
+  <h3>Overall completion</h3>
+  <div class="bar-track"><div class="bar-fill" id="global-bar" style="width:0%"></div></div>
+  <div class="bar-label" id="global-label">Calculating…</div>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<footer>Last updated April 2026 · Open <code>IMPROVEMENTS.md</code> to edit items</footer>
+
+<script>
+const sections = [
+  {
+    title: "Login Page",
+    icon: "🔐",
+    items: [
+      { text: "Google OAuth sign-in button", status: "todo", priority: "high" },
+      { text: "Apple sign-in button (iOS users)", status: "todo", priority: "high" },
+      { text: "Forgot password → email reset flow", status: "todo", priority: "high" },
+      { text: "Show/hide password toggle", status: "todo", priority: "med" },
+      { text: "Inline form validation (not just on submit)", status: "todo", priority: "med" },
+      { text: "Remember me (extend JWT to 30 days)", status: "todo", priority: "med" },
+      { text: "Redirect to originally intended page after login", status: "todo", priority: "med" },
+      { text: "Rate limiting on login endpoint", status: "todo", priority: "high" },
+    ]
+  },
+  {
+    title: "Register Page",
+    icon: "✍️",
+    items: [
+      { text: "Google OAuth sign-up", status: "todo", priority: "high" },
+      { text: "Email verification before access", status: "todo", priority: "high" },
+      { text: "Password strength indicator", status: "todo", priority: "med" },
+      { text: "Terms of service + privacy policy checkbox", status: "todo", priority: "high" },
+      { text: "Show/hide password toggle", status: "todo", priority: "med" },
+    ]
+  },
+  {
+    title: "Auth — Backend",
+    icon: "⚙️",
+    items: [
+      { text: "Password reset endpoint + email flow", status: "todo", priority: "high" },
+      { text: "Email verification endpoint + token", status: "todo", priority: "high" },
+      { text: "Refresh token endpoint", status: "todo", priority: "med" },
+      { text: "Rate limiting middleware on auth routes", status: "todo", priority: "high" },
+      { text: "Supabase RLS policies on all tables", status: "todo", priority: "critical" },
+    ]
+  },
+  {
+    title: "Dashboard",
+    icon: "🏠",
+    items: [
+      { text: "Show child age alongside grade", status: "todo", priority: "med" },
+      { text: "Show date of last assessment on child card", status: "todo", priority: "med" },
+      { text: "Show career aptitude tags on child card", status: "todo", priority: "med" },
+      { text: "Child avatar / photo upload", status: "todo", priority: "med" },
+      { text: "Edit child button on card", status: "todo", priority: "high" },
+      { text: "Delete child (with confirmation modal)", status: "todo", priority: "high" },
+      { text: "Notification bell", status: "todo", priority: "med" },
+      { text: "Empty state illustration", status: "todo", priority: "med" },
+      { text: "Prompt for children with no records yet", status: "todo", priority: "med" },
+    ]
+  },
+  {
+    title: "Add Child Page",
+    icon: "👶",
+    items: [
+      { text: "Better DOB picker UX (not raw date input)", status: "todo", priority: "med" },
+      { text: "Auto-show age from DOB as user types", status: "todo", priority: "med" },
+      { text: "Grade as dropdown (not free text)", status: "todo", priority: "med" },
+      { text: "Country as standardised dropdown", status: "todo", priority: "med" },
+    ]
+  },
+  {
+    title: "Child Profile Page",
+    icon: "📋",
+    items: [
+      { text: "Edit child details (name, grade, school)", status: "todo", priority: "high" },
+      { text: "Delete individual academic records", status: "todo", priority: "high" },
+      { text: "Edit individual academic records", status: "todo", priority: "high" },
+      { text: "Delete individual activities", status: "todo", priority: "high" },
+      { text: "Proficiency level wired into activity form", status: "todo", priority: "med" },
+      { text: "is_current toggle for activities", status: "todo", priority: "med" },
+      { text: "Inline trend indicator per subject (↑ ↓ →)", status: "todo", priority: "med" },
+      { text: "CSV bulk import for records", status: "todo", priority: "med" },
+      { text: "Report card OCR upload (Phase 1.5)", status: "todo", priority: "med" },
+      { text: "Confirmation before generating assessment if data is sparse", status: "todo", priority: "med" },
+      { text: "Proper loading overlay during assessment generation", status: "todo", priority: "high" },
+    ]
+  },
+  {
+    title: "Assessment Page",
+    icon: "📊",
+    items: [
+      { text: "Radar / spider chart for 8 skill dimensions", status: "todo", priority: "high" },
+      { text: "Show child's name at top", status: "todo", priority: "high" },
+      { text: "Compare with previous assessment (skill changes)", status: "todo", priority: "high" },
+      { text: "Re-generate button on the assessment page itself", status: "todo", priority: "high" },
+      { text: "PDF export / share button", status: "todo", priority: "med" },
+      { text: "Skeleton loading state", status: "todo", priority: "med" },
+      { text: "Assessment history tab", status: "todo", priority: "med" },
+      { text: "Colour coding on skill bars (red/amber/green)", status: "todo", priority: "med" },
+      { text: "Tooltip explaining each skill dimension", status: "todo", priority: "med" },
+    ]
+  },
+  {
+    title: "Database / Schema",
+    icon: "🗄️",
+    items: [
+      { text: "Supabase RLS policies on all tables", status: "todo", priority: "critical" },
+      { text: "updated_at on users, children, academic_records", status: "todo", priority: "med" },
+      { text: "Index on academic_records(child_id, year)", status: "todo", priority: "med" },
+      { text: "Index on ai_assessments(child_id, generated_at)", status: "todo", priority: "med" },
+      { text: "email_verified column on users", status: "todo", priority: "high" },
+      { text: "password_reset_token + expires columns on users", status: "todo", priority: "high" },
+      { text: "Soft delete (deleted_at) for children and records", status: "todo", priority: "med" },
+    ]
+  },
+  {
+    title: "Backend / API",
+    icon: "🔧",
+    items: [
+      { text: "Replace JWT_SECRET placeholder in .env", status: "todo", priority: "critical" },
+      { text: "Add ANTHROPIC_API_KEY to .env", status: "todo", priority: "critical" },
+      { text: "Delete old routes/.env credentials file", status: "todo", priority: "critical" },
+      { text: "Helmet.js for HTTP security headers", status: "todo", priority: "high" },
+      { text: "Global rate limiting (express-rate-limit)", status: "todo", priority: "high" },
+      { text: "Input validation with Joi or Zod", status: "todo", priority: "high" },
+      { text: "GET /api/auth/me endpoint", status: "todo", priority: "high" },
+      { text: "Pagination on GET records endpoint", status: "todo", priority: "med" },
+      { text: "Error logging service (Sentry)", status: "todo", priority: "med" },
+      { text: "Assessment timeout + retry on Claude API", status: "todo", priority: "med" },
+      { text: "Lock to prevent duplicate assessment generation", status: "todo", priority: "med" },
+    ]
+  },
+  {
+    title: "Frontend — General",
+    icon: "💻",
+    items: [
+      { text: "Global error boundary", status: "todo", priority: "high" },
+      { text: "Proper 404 page", status: "todo", priority: "med" },
+      { text: "Toast notification system (replace alert())", status: "todo", priority: "high" },
+      { text: "Skeleton loading components", status: "todo", priority: "med" },
+      { text: "Mobile responsiveness audit", status: "todo", priority: "high" },
+      { text: "Token validation on app load (GET /api/auth/me)", status: "todo", priority: "high" },
+      { text: "Axios 401 interceptor → auto redirect to login", status: "todo", priority: "high" },
+      { text: "API base URL as environment variable", status: "todo", priority: "high" },
+    ]
+  },
+  {
+    title: "Phase 2 — Social Layer",
+    icon: "🌐",
+    items: [
+      { text: "Achievement / post feed", status: "todo", priority: "med" },
+      { text: "Parent follow / connect system", status: "todo", priority: "med" },
+      { text: "Post visibility controls (public / followers / private)", status: "todo", priority: "med" },
+      { text: "Reactions (like, celebrate, insightful)", status: "todo", priority: "med" },
+      { text: "Comments on posts", status: "todo", priority: "med" },
+      { text: "Expert session listing (recorded)", status: "todo", priority: "med" },
+      { text: "Expert session registration", status: "todo", priority: "med" },
+      { text: "Live expert Q&A sessions", status: "todo", priority: "med" },
+      { text: "Public parent profiles", status: "todo", priority: "med" },
+      { text: "RLS policies for all social tables", status: "todo", priority: "critical" },
+    ]
+  },
+  {
+    title: "Nice-to-Have",
+    icon: "✨",
+    items: [
+      { text: "Dark / light mode toggle", status: "todo", priority: "med" },
+      { text: "Onboarding flow for new parents", status: "todo", priority: "med" },
+      { text: "Multi-language support", status: "todo", priority: "med" },
+      { text: "Co-parent / guardian invite", status: "todo", priority: "med" },
+      { text: "In-app changelog", status: "todo", priority: "med" },
+    ]
+  },
+];
+
+// ---- Render ----
+
+const grid = document.getElementById('grid');
+let globalTotal = 0, globalDone = 0, globalProg = 0, globalTodo = 0;
+
+const priorityLabel = { critical: 'CRITICAL', high: 'HIGH', med: 'MED' };
+const priorityClass  = { critical: 'critical', high: 'high', med: 'med' };
+
+sections.forEach(section => {
+  const total = section.items.length;
+  const done  = section.items.filter(i => i.status === 'done').length;
+  const prog  = section.items.filter(i => i.status === 'prog').length;
+  const todo  = section.items.filter(i => i.status === 'todo').length;
+  const pct   = total ? Math.round((done / total) * 100) : 0;
+
+  globalTotal += total;
+  globalDone  += done;
+  globalProg  += prog;
+  globalTodo  += todo;
+
+  const card = document.createElement('div');
+  card.className = 'card';
+
+  const hasCritical = section.items.some(i => i.priority === 'critical' && i.status === 'todo');
+
+  card.innerHTML = `
+    <div class="card-header">
+      <div class="card-title">
+        <div class="card-icon">${section.icon}</div>
+        ${section.title}
+        ${hasCritical ? '<span style="font-size:11px;background:#ef444420;color:var(--red);border:1px solid #ef444440;padding:2px 8px;border-radius:999px;font-weight:700;">CRITICAL</span>' : ''}
+      </div>
+      <div class="card-counts">
+        ${done > 0  ? `<span class="count-badge done">${done} done</span>` : ''}
+        ${todo > 0  ? `<span class="count-badge open">${todo} todo</span>` : ''}
+      </div>
+    </div>
+    <div class="card-mini-bar">
+      <div class="card-mini-bar-fill" style="width:${pct}%"></div>
+    </div>
+    <div class="items">
+      ${section.items.map(item => `
+        <div class="item">
+          <div class="dot ${item.status === 'done' ? 'done' : item.status === 'prog' ? 'prog' : 'todo'}">
+            ${item.status === 'done' ? '✓' : item.status === 'prog' ? '~' : '·'}
+          </div>
+          <span class="item-text ${item.status === 'done' ? 'done-text' : ''}">${item.text}</span>
+          ${item.status !== 'done' ? `<span class="priority ${priorityClass[item.priority]}">${priorityLabel[item.priority]}</span>` : ''}
+        </div>
+      `).join('')}
+    </div>
+  `;
+  grid.appendChild(card);
+});
+
+// Global stats
+const globalPct = Math.round((globalDone / globalTotal) * 100);
+document.getElementById('global-bar').style.width = globalPct + '%';
+document.getElementById('global-label').textContent =
+  `${globalDone} of ${globalTotal} items complete (${globalPct}%)`;
+
+document.getElementById('pill-total').textContent = `${globalTotal} total`;
+document.getElementById('pill-open').textContent  = `${globalTodo} to do`;
+document.getElementById('pill-prog').textContent  = `${globalProg} in progress`;
+document.getElementById('pill-done').textContent  = `${globalDone} done`;
+</script>
+</body>
+</html>

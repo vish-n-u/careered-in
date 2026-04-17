@@ -1,0 +1,95 @@
+:root {
+  /* Warm palette — light mode */
+  --text:          #7a6a5a;
+  --text-h:        #1c1006;
+  --bg:            #fefcf7;
+  --border:        #ede8df;
+  --code-bg:       #f5f0e8;
+  --accent:        #e07428;
+  --accent-bg:     rgba(224, 116, 40, 0.09);
+  --accent-border: rgba(224, 116, 40, 0.38);
+  --social-bg:     rgba(245, 240, 232, 0.5);
+  --shadow:
+    rgba(100, 60, 20, 0.09) 0 10px 15px -3px,
+    rgba(100, 60, 20, 0.05) 0 4px 6px -2px;
+
+  --sans:    system-ui, 'Segoe UI', Roboto, sans-serif;
+  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --mono:    ui-monospace, Consolas, monospace;
+
+  font: 18px/145% var(--sans);
+  letter-spacing: 0.18px;
+  color-scheme: light dark;
+  color: var(--text);
+  background: var(--bg);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  @media (max-width: 1024px) { font-size: 16px; }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text:          #a09080;
+    --text-h:        #f5ede4;
+    --bg:            #1c1813;
+    --border:        #332b22;
+    --code-bg:       #241e18;
+    --accent:        #f0954a;
+    --accent-bg:     rgba(240, 149, 74, 0.13);
+    --accent-border: rgba(240, 149, 74, 0.4);
+    --social-bg:     rgba(44, 36, 28, 0.6);
+    --shadow:
+      rgba(0, 0, 0, 0.45) 0 10px 15px -3px,
+      rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
+  }
+}
+
+#root {
+  width: 1126px;
+  max-width: 100%;
+  margin: 0 auto;
+  border-inline: 1px solid var(--border);
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+body { margin: 0; }
+
+h1, h2 {
+  font-family: var(--heading);
+  font-weight: 500;
+  color: var(--text-h);
+}
+
+h1 {
+  font-size: 56px;
+  letter-spacing: -1.68px;
+  margin: 32px 0;
+  @media (max-width: 1024px) { font-size: 36px; margin: 20px 0; }
+}
+
+h2 {
+  font-size: 24px;
+  line-height: 118%;
+  letter-spacing: -0.24px;
+  margin: 0 0 8px;
+  @media (max-width: 1024px) { font-size: 20px; }
+}
+
+p { margin: 0; }
+
+code {
+  font-family: var(--mono);
+  display: inline-flex;
+  border-radius: 4px;
+  font-size: 15px;
+  line-height: 135%;
+  padding: 4px 8px;
+  background: var(--code-bg);
+  color: var(--text-h);
+}

@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cd \"/c/Users/vishn/Desktop/Careered-in/Careered-IN server\" && npm install cors @supabase/supabase-js jsonwebtoken bcryptjs nodemon --save 2>&1 | tail -5)",
+      "Bash(cd \"/c/Users/vishn/Desktop/Careered-in/Careered-IN\" && npm install react-router-dom axios 2>&1 | tail -5)",
+      "Bash(cd \"/c/Users/vishn/Desktop/Careered-in/Careered-IN server\" && npm install @anthropic-ai/sdk 2>&1 | tail -3)"
+    ]
+  }
+}
